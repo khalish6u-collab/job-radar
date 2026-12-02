@@ -2,7 +2,7 @@ name: Auto-Sync TNB & PETRONAS 24/7
 
 on:
   schedule:
-    - cron: '0 */2 * * *'
+    - cron: '17 */2 * * *'
   workflow_dispatch:
 
 permissions:
