@@ -28,10 +28,23 @@
       padding: 20px 24px; border-radius: 16px; margin-bottom: 24px;
     }
     .brand-group { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-    .logos { display: flex; align-items: center; gap: 12px; }
+    .logos { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
     .logo-pill {
-      display: flex; align-items: center; gap: 8px; background: #0f172a;
-      border: 1px solid var(--border); padding: 8px 14px; border-radius: 12px; font-weight: 800; letter-spacing: 0.5px;
+      display: flex; align-items: center; justify-content: center;
+      background: #ffffff; border: 2px solid var(--border);
+      padding: 6px 14px; border-radius: 12px; height: 48px; min-width: 96px;
+    }
+    .logo-pill img {
+      max-height: 32px; max-width: 120px; width: auto; height: auto;
+      object-fit: contain; display: block;
+    }
+    .col-logo {
+      background: #ffffff; border-radius: 8px; padding: 4px 8px;
+      height: 34px; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .col-logo img {
+      max-height: 24px; max-width: 90px; width: auto; height: auto;
+      object-fit: contain; display: block;
     }
     .title-area h1 { font-size: 1.35rem; font-weight: 800; }
     .title-area p { color: var(--muted); font-size: 0.88rem; margin-top: 2px; }
@@ -53,12 +66,12 @@
     }
     .col-header {
       display: flex; justify-content: space-between; align-items: center;
-      padding-bottom: 14px; border-bottom: 1px solid var(--border);
+      padding-bottom: 14px; border-bottom: 1px solid var(--border); gap: 10px;
     }
-    .col-title { display: flex; align-items: center; gap: 10px; font-size: 1.15rem; font-weight: 800; }
+    .col-title { display: flex; align-items: center; gap: 10px; font-size: 1.1rem; font-weight: 800; }
     .count-badge {
       padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
-      background: #1f2937; color: var(--text);
+      background: #1f2937; color: var(--text); white-space: nowrap;
     }
 
     .job-card {
@@ -110,22 +123,13 @@
     <header>
       <div class="brand-group">
         <div class="logos">
-          <!-- Logo Vektor TNB -->
-          <div class="logo-pill" style="border-color: rgba(0,84,166,0.6);">
-            <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
-              <rect width="32" height="32" rx="7" fill="#0054A6"/>
-              <path d="M18 4L8 18H15L13 28L24 14H17L18 4Z" fill="#ED1C24"/>
-            </svg>
-            <span style="color:#60a5fa;">TNB</span>
+          <!-- Logo Rasmi TNB -->
+          <div class="logo-pill" style="border-color: rgba(0,84,166,0.8);">
+            <img src="./tnb-logo.png" alt="Logo Rasmi TNB" />
           </div>
-          <!-- Logo Vektor PETRONAS -->
-          <div class="logo-pill" style="border-color: rgba(0,161,156,0.6);">
-            <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
-              <rect width="32" height="32" rx="7" fill="#042f2e"/>
-              <path d="M16 4C16 4 7 14 7 20C7 24.97 11.03 29 16 29C20.97 29 25 24.97 25 20C25 14 16 4 16 4Z" fill="#00A19C"/>
-              <circle cx="16" cy="20" r="4.5" fill="#042f2e"/>
-            </svg>
-            <span style="color:#2dd4bf;">PETRONAS</span>
+          <!-- Logo Rasmi PETRONAS -->
+          <div class="logo-pill" style="border-color: rgba(0,161,156,0.8);">
+            <img src="./petronas-logo.png" alt="Logo Rasmi PETRONAS" />
           </div>
         </div>
         <div class="title-area">
@@ -145,7 +149,8 @@
       <section class="company-col">
         <div class="col-header">
           <div class="col-title">
-            <span style="color:#60a5fa;">Tenaga Nasional Berhad (TNB)</span>
+            <span class="col-logo"><img src="./tnb-logo.png" alt="TNB" /></span>
+            <span style="color:#60a5fa;">Tenaga Nasional Berhad</span>
           </div>
           <span class="count-badge" id="tnbCount">0 Aktif</span>
         </div>
@@ -157,6 +162,7 @@
       <section class="company-col">
         <div class="col-header">
           <div class="col-title">
+            <span class="col-logo"><img src="./petronas-logo.png" alt="PETRONAS" /></span>
             <span style="color:#2dd4bf;">PETRONAS</span>
           </div>
           <span class="count-badge" id="petronasCount">0 Aktif</span>
@@ -253,7 +259,6 @@
     }
 
     loadData();
-    // Auto-refresh paparan dashboard setiap 5 minit jika tab dibuka
     setInterval(loadData, 5 * 60 * 1000);
   </script>
 </body>
