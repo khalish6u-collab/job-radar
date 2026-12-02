@@ -1,15 +1,14 @@
 import json
 import re
-import urllib.request
 from datetime import datetime, timezone, timedelta
 from urllib.parse import urljoin, urlparse
 from playwright.sync_api import sync_playwright
 
 MYT = timezone(timedelta(hours=8))
-UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
 
 DATE_PATTERNS = [
-    r"(?:Closing Date|Application Closing Date|Application Deadline|Apply Before|Posting End Date|Valid Through|Tarikh Tutup|Last Date to Apply|End Date)\s*[:\-]?\s*([A-Za-z0-9,/\-\s]{6,30})",
+    r"(?:Closing Date|Application Closing Date|Application Deadline|Apply Before|Apply By|Posting End Date|Valid Through|Tarikh Tutup|Last Date to Apply|End Date)\s*[:\-]?\s*([A-Za-z0-9,/\-\s]{6,30})",
 ]
 
 def parse_date(date_str):
@@ -84,22 +83,10 @@ def extract_jsonld(page):
         pass
     return closing_raw, closing_parsed, location
 
-def fetch_json(url, timeout=20):
-    req = urllib.request.Request(
-        url,
-        headers={
-            "User-Agent": UA,
-            "Accept": "application/json, text/plain, */*",
-            "Accept-Language": "en-US,en;q=0.9",
-        },
-    )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode("utf-8", errors="ignore"))
-
-def scrape_tnb(browser):
+def scrape_tnb(context):
     url = "https://jobs.tnb.com.my/search/"
     jobs = []
-    page = browser.new_page(user_agent=UA)
+    page = context.new_page()
     try:
         page.goto(url, wait_until="domcontentloaded", timeout=45000)
         page.wait_for_timeout(4000)
@@ -119,12 +106,14 @@ def scrape_tnb(browser):
             seen.add(full_url)
             candidates.append((title, full_url))
 
+        print(f"[TNB] Dijumpai {len(candidates)} pautan jawatan.")
+
         for title, job_url in candidates[:15]:
             closing_raw = "Semak di portal"
             closing_iso = None
             is_closed = False
             location = "Malaysia"
-            detail = browser.new_page(user_agent=UA)
+            detail = context.new_page()
             try:
                 detail.goto(job_url, wait_until="domcontentloaded", timeout=25000)
                 detail.wait_for_timeout(1500)
@@ -164,14 +153,15 @@ def scrape_tnb(browser):
 
         return {"status": "ok", "portal": url, "jobs": jobs}
     except Exception as e:
+        print(f"[TNB] Ralat: {e}")
         return {"status": "error", "error": str(e), "portal": url, "jobs": []}
     finally:
         page.close()
 
-def parse_oracle_requisitions(reqs, site_code="CX_1", api_origin="https://careers.petronas.com"):
+def format_oracle_jobs(reqs, page, site_code="CX_1"):
     results = []
     seen = set()
-    for r in reqs:
+    for r in reqs[:15]:
         job_id = str(r.get("Id") or "").strip()
         title = (r.get("Title") or "").strip()
         if not job_id or not title or job_id in seen:
@@ -180,19 +170,34 @@ def parse_oracle_requisitions(reqs, site_code="CX_1", api_origin="https://career
 
         job_url = f"https://careers.petronas.com/en/sites/{site_code}/job/{job_id}"
         location = (r.get("PrimaryLocation") or "Malaysia").strip()
-        end_date_val = r.get("ExternalPostedEndDate") or r.get("PostingEndDate")
+        end_date_val = (
+            r.get("ExternalPostedEndDate")
+            or r.get("PostingEndDate")
+            or r.get("ApplyByDate")
+            or r.get("EndDate")
+        )
 
-        # Cuba ambil tarikh tutup tepat melalui API butiran Oracle jika tiada dalam senarai ringkas
+        # Semak tarikh tutup melalui API butiran dari dalam pelayar (guna cookies sama)
         if not end_date_val:
             try:
-                detail_api = (
-                    f"{api_origin}/hcmRestApi/resources/latest/recruitingCEJobRequisitionDetails"
-                    f"?expand=all&onlyData=true&finder=ById;Id=%22{job_id}%22,siteNumber={site_code}"
+                detail_data = page.evaluate(
+                    """async ({jobId, siteCode}) => {
+                        const url = `${window.location.origin}/hcmRestApi/resources/latest/recruitingCEJobRequisitionDetails?expand=all&onlyData=true&finder=ById;Id=%22${jobId}%22,siteNumber=${siteCode}`;
+                        try {
+                            const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+                            if (!res.ok) return null;
+                            const d = await res.json();
+                            const item = (d.items && d.items[0]) || null;
+                            if (!item) return null;
+                            return item.ExternalPostedEndDate || item.PostingEndDate || item.ApplyByDate || item.EndDate || null;
+                        } catch (e) {
+                            return null;
+                        }
+                    }""",
+                    {"jobId": job_id, "siteCode": site_code},
                 )
-                d_json = fetch_json(detail_api, timeout=12)
-                d_items = d_json.get("items") or []
-                if d_items:
-                    end_date_val = d_items[0].get("ExternalPostedEndDate") or d_items[0].get("PostingEndDate")
+                if detail_data:
+                    end_date_val = detail_data
             except Exception:
                 pass
 
@@ -206,7 +211,7 @@ def parse_oracle_requisitions(reqs, site_code="CX_1", api_origin="https://career
                 closing_iso = parsed.strftime("%Y-%m-%d")
                 is_closed = parsed.date() < datetime.now(MYT).date()
             else:
-                closing_raw = str(end_date_val)[:15]
+                closing_raw = str(end_date_val)[:20]
 
         results.append({
             "title": title,
@@ -218,99 +223,166 @@ def parse_oracle_requisitions(reqs, site_code="CX_1", api_origin="https://career
         })
     return results
 
-def scrape_petronas(browser):
+def scrape_petronas(context):
     portal_url = "https://careers.petronas.com/en/sites/CX_1/jobs"
-    jobs = []
-    seen_urls = set()
-
-    # LAPISAN 1: Tarik terus daripada API rasmi Oracle Recruiting Cloud PETRONAS (Tetap CX_1 & Graduan CX_7)
-    for site_code in ["CX_1", "CX_7"]:
-        api_url = (
-            f"https://careers.petronas.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions"
-            f"?onlyData=true&expand=requisitionList.secondaryLocations"
-            f"&finder=findReqs;siteNumber={site_code},limit=15,sortBy=POSTING_DATES_DESC"
-        )
-        try:
-            data = fetch_json(api_url, timeout=20)
-            items = data.get("items") or []
-            reqs = []
-            for it in items:
-                if isinstance(it, dict) and "requisitionList" in it:
-                    reqs.extend(it.get("requisitionList") or [])
-            parsed_jobs = parse_oracle_requisitions(reqs[:15], site_code=site_code)
-            for j in parsed_jobs:
-                if j["url"] not in seen_urls:
-                    seen_urls.add(j["url"])
-                    jobs.append(j)
-        except Exception:
-            pass
-
-    if jobs:
-        return {"status": "ok", "portal": portal_url, "jobs": jobs[:20]}
-
-    # LAPISAN 2: Jika API langsung disekat, buka pelayar Chromium & tangkap trafik API latar belakang
-    page = browser.new_page(user_agent=UA, viewport={"width": 1366, "height": 900})
-    page.add_init_script("Object.defineProperty(navigator, 'webdriver', {get: () => undefined});")
+    page = context.new_page()
     intercepted_reqs = []
-    api_origin = "https://careers.petronas.com"
+    api_total_count = None
 
     def handle_response(response):
-        nonlocal api_origin
-        if "recruitingCEJobRequisitions" in response.url and response.status == 200:
+        nonlocal api_total_count
+        url_lower = response.url.lower()
+        if response.status == 200 and ("recruitingcejobrequisitions" in url_lower or "requisition" in url_lower):
             try:
-                parsed_u = urlparse(response.url)
-                api_origin = f"{parsed_u.scheme}://{parsed_u.netloc}"
+                ctype = response.headers.get("content-type", "")
+                if "json" not in ctype:
+                    return
                 data = response.json()
                 for it in (data.get("items") or []):
                     if isinstance(it, dict) and "requisitionList" in it:
-                        intercepted_reqs.extend(it.get("requisitionList") or [])
+                        if "TotalJobsCount" in it:
+                            api_total_count = it.get("TotalJobsCount")
+                        reqs = it.get("requisitionList") or []
+                        intercepted_reqs.extend(reqs)
             except Exception:
                 pass
 
     page.on("response", handle_response)
 
     try:
-        page.goto(portal_url, wait_until="domcontentloaded", timeout=60000)
-        page.wait_for_timeout(8000)
+        resp = page.goto(portal_url, wait_until="domcontentloaded", timeout=60000)
+        http_status = resp.status if resp else None
+        print(f"[PETRONAS] HTTP Status: {http_status} | Final URL: {page.url}")
 
-        # Cuba tutup banner cookie jika ada
-        for btn_text in ["Accept", "Accept All", "I Agree", "OK"]:
+        # Tunggu kad kerja Oracle selesai dimuatkan oleh JavaScript
+        try:
+            page.wait_for_selector(
+                '.job-tile, [data-qa="searchResultItem"], .job-list-item, .search-results-item, a[href*="/job/"]',
+                timeout=25000
+            )
+            page.wait_for_timeout(3000)
+        except Exception:
+            page.wait_for_timeout(6000)
+
+        # Tutup banner cookie jika muncul
+        for btn_text in ["Accept All", "Accept", "I Agree", "OK"]:
             try:
                 btn = page.get_by_role("button", name=btn_text, exact=False)
                 if btn.count() > 0 and btn.first.is_visible():
                     btn.first.click(timeout=2000)
-                    page.wait_for_timeout(2000)
+                    page.wait_for_timeout(3000)
                     break
             except Exception:
                 pass
 
+        # KAEDAH 1: Data daripada trafik API Oracle yang ditangkap
+        print(f"[PETRONAS] Intercepted API jobs: {len(intercepted_reqs)} (TotalJobsCount={api_total_count})")
         if intercepted_reqs:
-            jobs = parse_oracle_requisitions(intercepted_reqs[:20], site_code="CX_1", api_origin=api_origin)
+            jobs = format_oracle_jobs(intercepted_reqs, page, site_code="CX_1")
             return {"status": "ok", "portal": portal_url, "jobs": jobs}
 
-        # LAPISAN 3: Imbas pelbagai bentuk pautan DOM jika trafik API tidak muncul
-        selectors = 'a[href*="/job/"], a[href*="/requisitions/"], a.job-list-item__link, .job-tile a'
-        links = page.locator(selectors).all()
-        for link in links[:20]:
-            href = link.get_attribute("href")
-            title = (link.inner_text() or "").strip().split("\n")[0].strip()
-            if not href or not title or len(title) < 3:
-                continue
-            full_url = urljoin(portal_url, href)
-            if full_url in seen_urls:
-                continue
-            seen_urls.add(full_url)
-            jobs.append({
-                "title": title,
-                "url": full_url,
-                "location": "Malaysia",
-                "closing_date_text": "Semak di portal",
-                "closing_date_iso": None,
-                "is_closed": False
-            })
+        # KAEDAH 2: Panggil API Oracle terus dari dalam pelayar (guna cookies & domain sebenar)
+        api_res = page.evaluate(
+            """async () => {
+                const url = `${window.location.origin}/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.secondaryLocations&finder=findReqs;siteNumber=CX_1,limit=20,offset=0,sortBy=POSTING_DATES_DESC`;
+                try {
+                    const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+                    const text = await res.text();
+                    if (!res.ok) return { ok: false, status: res.status, snippet: text.slice(0, 200) };
+                    return { ok: true, status: res.status, data: JSON.parse(text) };
+                } catch (e) {
+                    return { ok: false, error: String(e) };
+                }
+            }"""
+        )
+        print(f"[PETRONAS] In-browser API result: ok={api_res.get('ok')} status={api_res.get('status')}")
+        if api_res.get("ok") and api_res.get("data"):
+            reqs = []
+            for it in (api_res["data"].get("items") or []):
+                if isinstance(it, dict) and "requisitionList" in it:
+                    if "TotalJobsCount" in it:
+                        api_total_count = it.get("TotalJobsCount")
+                    reqs.extend(it.get("requisitionList") or [])
+            if reqs:
+                jobs = format_oracle_jobs(reqs, page, site_code="CX_1")
+                return {"status": "ok", "portal": portal_url, "jobs": jobs}
 
-        return {"status": "ok", "portal": portal_url, "jobs": jobs}
+        # KAEDAH 3: Baca struktur kad DOM Oracle (termasuk tag <a> tanpa teks dalaman)
+        dom_jobs = page.evaluate(
+            """() => {
+                const results = [];
+                const seen = new Set();
+                const cards = document.querySelectorAll('.job-tile, [data-qa="searchResultItem"], .job-list-item, .job-grid-item, li.search-results-item');
+
+                cards.forEach(card => {
+                    const titleEl = card.querySelector('.job-tile__title, .job-list-item__title, [data-qa="jobTitle"], h2, h3, span[data-bind*="Title"]');
+                    const linkEl = card.querySelector('a[href]');
+                    const locEl = card.querySelector('.job-tile__subheader, .job-list-item__location, [data-qa="jobLocation"]');
+
+                    let title = titleEl ? titleEl.innerText.trim() : '';
+                    if (!title && linkEl) {
+                        title = (linkEl.getAttribute('aria-label') || linkEl.getAttribute('title') || linkEl.innerText || '').trim();
+                    }
+                    let href = linkEl ? linkEl.getAttribute('href') : '';
+                    if (!title || title.length < 3) return;
+                    const fullUrl = href ? new URL(href, window.location.href).href : window.location.href;
+                    if (seen.has(title + fullUrl)) return;
+                    seen.add(title + fullUrl);
+
+                    results.push({
+                        title: title.split('\\n')[0].trim(),
+                        url: fullUrl,
+                        location: locEl ? locEl.innerText.trim().split('\\n')[0] : 'Malaysia',
+                        closing_date_text: 'Semak di portal',
+                        closing_date_iso: null,
+                        is_closed: false
+                    });
+                });
+
+                // Fallback imbas semua pautan /job/ dengan aria-label atau teks induk
+                if (results.length === 0) {
+                    document.querySelectorAll('a[href*="/job/"], a[href*="/requisitions/"]').forEach(a => {
+                        const fullUrl = new URL(a.getAttribute('href'), window.location.href).href;
+                        let title = (a.innerText || a.getAttribute('aria-label') || a.getAttribute('title') || '').trim();
+                        if (!title && a.parentElement) title = a.parentElement.innerText.trim();
+                        title = title.split('\\n')[0].trim();
+                        if (!title || title.length < 3 || seen.has(fullUrl)) return;
+                        seen.add(fullUrl);
+                        results.push({
+                            title,
+                            url: fullUrl,
+                            location: 'Malaysia',
+                            closing_date_text: 'Semak di portal',
+                            closing_date_iso: null,
+                            is_closed: false
+                        });
+                    });
+                }
+                return results.slice(0, 15);
+            }"""
+        )
+
+        print(f"[PETRONAS] DOM extracted jobs: {len(dom_jobs)}")
+        if dom_jobs:
+            return {"status": "ok", "portal": portal_url, "jobs": dom_jobs}
+
+        # Pengesahan: Memang 0 kerja ATAU disekat oleh portal?
+        page_title = page.title()
+        body_text = (page.inner_text("body") or "")[:400].replace("\n", " ")
+        print(f"[PETRONAS] Page title: {page_title}")
+        print(f"[PETRONAS] Body preview: {body_text}")
+
+        if api_total_count == 0 or "0 results" in body_text.lower() or "no open" in body_text.lower():
+            return {"status": "ok", "portal": portal_url, "jobs": []}
+
+        return {
+            "status": "error",
+            "error": f"Portal menyekat atau gagal dimuatkan (HTTP {http_status}, Title: {page_title})",
+            "portal": portal_url,
+            "jobs": []
+        }
     except Exception as e:
+        print(f"[PETRONAS] Exception: {e}")
         return {"status": "error", "error": str(e), "portal": portal_url, "jobs": []}
     finally:
         page.close()
@@ -318,9 +390,26 @@ def scrape_petronas(browser):
 def main():
     now_myt = datetime.now(MYT).strftime("%d %b %Y, %I:%M %p MYT")
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
-        tnb_data = scrape_tnb(browser)
-        petronas_data = scrape_petronas(browser)
+        browser = p.chromium.launch(
+            headless=True,
+            args=[
+                "--disable-blink-features=AutomationControlled",
+                "--no-sandbox",
+                "--disable-dev-shm-usage",
+            ],
+        )
+        context = browser.new_context(
+            user_agent=UA,
+            viewport={"width": 1366, "height": 900},
+            locale="en-MY",
+            timezone_id="Asia/Kuala_Lumpur",
+        )
+        context.add_init_script("Object.defineProperty(navigator, 'webdriver', {get: () => undefined});")
+
+        tnb_data = scrape_tnb(context)
+        petronas_data = scrape_petronas(context)
+
+        context.close()
         browser.close()
 
     output = {
