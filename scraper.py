@@ -1,6 +1,5 @@
 import json
 import re
-import urllib.request
 from datetime import datetime, timezone, timedelta
 from urllib.parse import urljoin, urlparse
 from playwright.sync_api import sync_playwright
@@ -9,13 +8,21 @@ MYT = timezone(timedelta(hours=8))
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
 
 DATE_PATTERNS = [
-    r"(?:Closing Date|Application Closing Date|Application Deadline|Apply Before|Apply By|Posting End Date|Valid Through|Tarikh Tutup|Last Date to Apply|End Date)\s*[:\-]?\s*([A-Za-z0-9,/\-\s]{6,30})",
+    r"(?:Closing Date|Application Closing Date|Application Deadline|Apply Before|Apply By|Posting End Date|Valid Through|Tarikh Tutup Iklan|Tarikh Tutup Permohonan|Tarikh Tutup|Last Date to Apply|End Date)\s*[:\-]?\s*([^\n\r]{4,35})",
 ]
+
+BAD_LOCATIONS = {
+    "language", "select", "search", "home", "menu", "apply", "apply now",
+    "login", "sign in", "register", "share", "description", "overview"
+}
 
 def parse_date(date_str):
     if not date_str:
         return None
-    cleaned = re.sub(r"\s+", " ", str(date_str)).strip(" .,|-")
+    cleaned = re.sub(r"\s+", " ", str(date_str)).strip(" .,|-:")
+    if not re.search(r"\d", cleaned):
+        return None
+
     iso_match = re.match(r"^(\d{4}-\d{2}-\d{2})", cleaned)
     if iso_match:
         try:
@@ -26,7 +33,7 @@ def parse_date(date_str):
     formats = [
         "%d/%m/%Y", "%m/%d/%Y", "%Y-%m-%d", "%d-%m-%Y",
         "%d %b %Y", "%d %B %Y", "%b %d, %Y", "%B %d, %Y",
-        "%d-%b-%Y", "%d-%B-%Y", "%b %d %Y"
+        "%d-%b-%Y", "%d-%B-%Y", "%b %d %Y", "%d.%m.%Y"
     ]
     for fmt in formats:
         try:
@@ -39,25 +46,17 @@ def extract_closing_date(text):
     for pattern in DATE_PATTERNS:
         match = re.search(pattern, text, re.IGNORECASE)
         if match:
-            raw = match.group(1).strip().split("\n")[0].strip()
+            raw = match.group(1).strip()
+            # Pastikan mesti ada nombor (elak tangkap perkataan seperti "Iklan")
+            if not re.search(r"\d", raw):
+                continue
             year_match = re.search(r"(.+?\b20\d{2}\b)", raw)
             if year_match:
                 raw = year_match.group(1).strip()
             parsed = parse_date(raw)
-            return raw, parsed
+            if parsed:
+                return parsed.strftime("%d %b %Y"), parsed
     return None, None
-
-def fetch_json(url, timeout=20):
-    req = urllib.request.Request(
-        url,
-        headers={
-            "User-Agent": UA,
-            "Accept": "application/json, text/plain, */*",
-            "Accept-Language": "en-US,en;q=0.9",
-        },
-    )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode("utf-8", errors="ignore"))
 
 def extract_jsonld(page):
     closing_raw, closing_parsed, location = None, None, None
@@ -90,7 +89,7 @@ def extract_jsonld(page):
                         if isinstance(addr, dict):
                             parts = [addr.get("addressLocality"), addr.get("addressRegion"), addr.get("addressCountry")]
                             loc_str = ", ".join([p for p in parts if p])
-                            if loc_str:
+                            if loc_str and loc_str.lower() not in BAD_LOCATIONS:
                                 location = loc_str
     except Exception:
         pass
@@ -122,7 +121,7 @@ def scrape_tnb(context):
         print(f"[TNB] Dijumpai {len(candidates)} pautan jawatan.")
 
         for title, job_url in candidates[:15]:
-            closing_raw = "Semak di portal"
+            closing_raw = "Aktif (Semak portal)"
             closing_iso = None
             is_closed = False
             location = "Malaysia"
@@ -138,18 +137,31 @@ def scrape_tnb(context):
                     closing_raw = ld_raw
                     closing_iso = ld_parsed.strftime("%Y-%m-%d")
                     is_closed = ld_parsed.date() < datetime.now(MYT).date()
-                else:
-                    body_text = detail.inner_text("body")
+
+                # Semak elemen lokasi rasmi SAP SuccessFactors TNB
+                if location == "Malaysia":
+                    for loc_sel in ['[data-careersite-propertyid="location"]', '.jobLocation', 'span.jobGeoLocation']:
+                        el = detail.locator(loc_sel).first
+                        if el.count() > 0:
+                            txt = (el.inner_text() or "").strip().split("\n")[0].strip()
+                            if txt and len(txt) >= 3 and txt.lower() not in BAD_LOCATIONS:
+                                location = txt
+                                break
+
+                body_text = detail.inner_text("body")
+                if not closing_iso:
                     raw, parsed = extract_closing_date(body_text)
-                    if raw:
+                    if raw and parsed:
                         closing_raw = raw
-                    if parsed:
                         closing_iso = parsed.strftime("%Y-%m-%d")
                         is_closed = parsed.date() < datetime.now(MYT).date()
-                    if location == "Malaysia":
-                        loc_match = re.search(r"(?:Location|Lokasi)\s*[:\-]?\s*([A-Za-z0-9,\-\s]{3,40})", body_text, re.IGNORECASE)
-                        if loc_match:
-                            location = loc_match.group(1).strip().split("\n")[0]
+
+                if location == "Malaysia":
+                    loc_match = re.search(r"(?:Location|Lokasi)\s*[:\-]\s*([^\n\r]{3,45})", body_text, re.IGNORECASE)
+                    if loc_match:
+                        cand_loc = loc_match.group(1).strip()
+                        if cand_loc.lower() not in BAD_LOCATIONS:
+                            location = cand_loc
             except Exception:
                 pass
             finally:
@@ -171,34 +183,50 @@ def scrape_tnb(context):
     finally:
         page.close()
 
-def extract_requisitions_from_json(data):
-    reqs = []
-    total_count = None
-    if not isinstance(data, dict):
-        return reqs, total_count
-    items = data.get("items") or []
-    for it in items:
-        if isinstance(it, dict):
-            if "requisitionList" in it:
-                if "TotalJobsCount" in it:
-                    total_count = it.get("TotalJobsCount")
-                reqs.extend(it.get("requisitionList") or [])
-            elif it.get("Id") and it.get("Title"):
-                reqs.append(it)
-    return reqs, total_count
+def find_oracle_jobs_in_payload(obj, found=None, total_holder=None):
+    if found is None:
+        found = []
+    if total_holder is None:
+        total_holder = {"total": None}
 
-def format_oracle_jobs(reqs, api_origin=None, site_code="CX_1"):
+    if isinstance(obj, dict):
+        if "TotalJobsCount" in obj and isinstance(obj["TotalJobsCount"], int):
+            total_holder["total"] = obj["TotalJobsCount"]
+
+        if "requisitionList" in obj and isinstance(obj["requisitionList"], list):
+            for item in obj["requisitionList"]:
+                if isinstance(item, dict) and item.get("Title"):
+                    found.append(item)
+        elif obj.get("Title") and (obj.get("Id") or obj.get("PrimaryLocation") or obj.get("PostedDate")):
+            found.append(obj)
+
+        for v in obj.values():
+            if isinstance(v, (dict, list)):
+                find_oracle_jobs_in_payload(v, found, total_holder)
+    elif isinstance(obj, list):
+        for v in obj:
+            if isinstance(v, (dict, list)):
+                find_oracle_jobs_in_payload(v, found, total_holder)
+
+    return found, total_holder["total"]
+
+def format_oracle_jobs(reqs, page, api_origin=None, site_code="CX_1"):
     results = []
     seen = set()
-    for r in reqs[:15]:
-        job_id = str(r.get("Id") or "").strip()
+    for r in reqs:
+        job_id = str(r.get("Id") or r.get("RequisitionId") or "").strip()
         title = (r.get("Title") or "").strip()
-        if not job_id or not title or job_id in seen:
+        key = job_id or title.lower()
+        if not title or key in seen:
             continue
-        seen.add(job_id)
+        seen.add(key)
 
-        job_url = f"https://careers.petronas.com/en/sites/{site_code}/job/{job_id}"
-        location = (r.get("PrimaryLocation") or "Malaysia").strip()
+        job_url = (
+            f"https://careers.petronas.com/en/sites/{site_code}/job/{job_id}"
+            if job_id else f"https://careers.petronas.com/en/sites/{site_code}/jobs"
+        )
+        location = (r.get("PrimaryLocation") or r.get("Location") or "Malaysia").strip()
+        posted_val = r.get("PostedDate") or r.get("ExternalPostedStartDate")
         end_date_val = (
             r.get("ExternalPostedEndDate")
             or r.get("PostingEndDate")
@@ -206,27 +234,34 @@ def format_oracle_jobs(reqs, api_origin=None, site_code="CX_1"):
             or r.get("EndDate")
         )
 
-        # Cuba ambil tarikh tutup dari API butiran Oracle jika ada alamat pelayan
-        if not end_date_val and api_origin:
+        # Cuba dapatkan tarikh tutup daripada API butiran Oracle dari dalam pelayar
+        if not end_date_val and job_id and api_origin:
             try:
-                detail_url = (
-                    f"{api_origin}/hcmRestApi/resources/latest/recruitingCEJobRequisitionDetails"
-                    f"?expand=all&onlyData=true&finder=ById;Id=%22{job_id}%22,siteNumber={site_code}"
+                end_date_val = page.evaluate(
+                    """async ({origin, jobId, siteCode}) => {
+                        const url = `${origin}/hcmRestApi/resources/latest/recruitingCEJobRequisitionDetails?expand=all&onlyData=true&finder=ById;Id=%22${jobId}%22,siteNumber=${siteCode}`;
+                        try {
+                            const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+                            if (!res.ok) return null;
+                            const d = await res.json();
+                            const item = (d.items && d.items[0]) || null;
+                            if (!item) return null;
+                            return item.ExternalPostedEndDate || item.PostingEndDate || item.ApplyByDate || item.EndDate || null;
+                        } catch (e) {
+                            return null;
+                        }
+                    }""",
+                    {"origin": api_origin, "jobId": job_id, "siteCode": site_code},
                 )
-                d_json = fetch_json(detail_url, timeout=12)
-                d_items = d_json.get("items") or []
-                if d_items:
-                    item = d_items[0]
-                    end_date_val = (
-                        item.get("ExternalPostedEndDate")
-                        or item.get("PostingEndDate")
-                        or item.get("ApplyByDate")
-                        or item.get("EndDate")
-                    )
             except Exception:
                 pass
 
-        closing_raw = "Semak di portal"
+        closing_raw = "Aktif (Semak portal)"
+        if posted_val:
+            p_posted = parse_date(posted_val)
+            if p_posted:
+                closing_raw = f"Dibuka {p_posted.strftime('%d %b %Y')} • Semak tutup di portal"
+
         closing_iso = None
         is_closed = False
         if end_date_val:
@@ -235,8 +270,6 @@ def format_oracle_jobs(reqs, api_origin=None, site_code="CX_1"):
                 closing_raw = parsed.strftime("%d %b %Y")
                 closing_iso = parsed.strftime("%Y-%m-%d")
                 is_closed = parsed.date() < datetime.now(MYT).date()
-            else:
-                closing_raw = str(end_date_val)[:20]
 
         results.append({
             "title": title,
@@ -246,17 +279,128 @@ def format_oracle_jobs(reqs, api_origin=None, site_code="CX_1"):
             "closing_date_iso": closing_iso,
             "is_closed": is_closed
         })
+        if len(results) >= 20:
+            break
     return results
 
-def discover_oracle_origins(text_blob):
-    origins = set()
-    if not text_blob:
-        return origins
-    for m in re.findall(r"https://[a-zA-Z0-9\-]+(?:\.[a-zA-Z0-9\-]+)*\.oraclecloud\.com", text_blob, re.IGNORECASE):
-        origins.add(m.rstrip("/"))
-    for m in re.findall(r"(https://[^\"'\s<>]+)/hcmRestApi", text_blob, re.IGNORECASE):
-        origins.add(m.rstrip("/"))
-    return origins
+def extract_petronas_from_rendered_page(page, portal_url):
+    """Membaca kad kerja & teks terpapar di skrin termasuk Shadow DOM dan Oracle Redwood."""
+    return page.evaluate(
+        """(defaultUrl) => {
+            const results = [];
+            const seen = new Set();
+            const ignoreTitles = new Set([
+                'TRENDING', 'NEW', 'HOT', 'SHOW FILTERS', 'HIDE FILTERS',
+                'WORK LOCATIONS', 'WORKPLACE', 'POSTING DATE', 'SEARCH JOBS',
+                'ASK HR', 'REVIEW TERMS AND CONDITIONS', 'CLEAR FILTERS'
+            ]);
+
+            function collectAllElements(root, out = []) {
+                if (!root) return out;
+                const nodes = root.querySelectorAll('*');
+                for (const el of nodes) {
+                    out.push(el);
+                    if (el.shadowRoot) {
+                        collectAllElements(el.shadowRoot, out);
+                    }
+                }
+                return out;
+            }
+
+            const allEls = collectAllElements(document);
+
+            // 1. Cari semua pautan <a> yang menuju ke halaman kerja (/job/ atau /requisition)
+            for (const el of allEls) {
+                if (el.tagName !== 'A') continue;
+                const href = el.getAttribute('href') || '';
+                if (!href || (!href.includes('/job/') && !href.includes('/requisition'))) continue;
+
+                const fullUrl = new URL(href, window.location.href).href;
+                const card = el.closest('li, article, [role="listitem"], [class*="job"], [class*="card"], [class*="item"]') || el.parentElement;
+                const rawBlock = (card ? card.innerText : (el.innerText || el.getAttribute('aria-label') || '')).trim();
+                const lines = rawBlock.split('\\n').map(s => s.trim()).filter(Boolean);
+
+                let title = '';
+                let location = 'Malaysia';
+                let posted = '';
+
+                for (const line of lines) {
+                    const upper = line.toUpperCase();
+                    if (ignoreTitles.has(upper)) continue;
+                    if (line.includes('Posting Date')) {
+                        const parts = line.split('•');
+                        if (parts.length > 1 && !parts[0].includes('Posting Date')) {
+                            location = parts[0].trim();
+                        }
+                        const m = line.match(/Posting Date\\s*([0-9\\/\\-]+)/i);
+                        if (m) posted = m[1].trim();
+                        continue;
+                    }
+                    if (!title && line.length >= 4 && line.length <= 120) {
+                        title = line;
+                        continue;
+                    }
+                    if (title && location === 'Malaysia' && (line.includes('Malaysia') || line.includes(','))) {
+                        location = line.replace(/^•\\s*/, '').trim();
+                    }
+                }
+
+                if (title && !seen.has(title.toLowerCase())) {
+                    seen.add(title.toLowerCase());
+                    results.push({ title, url: fullUrl, location, posted });
+                }
+            }
+
+            if (results.length > 0) return results;
+
+            // 2. Fallback terus daripada teks terpapar di skrin (berdasarkan corak "Posting Date")
+            const bodyLines = (document.body.innerText || '')
+                .split('\\n')
+                .map(s => s.trim())
+                .filter(Boolean);
+
+            for (let i = 0; i < bodyLines.length; i++) {
+                const line = bodyLines[i];
+                if (!/Posting Date\\s*[0-9\\/\\-]+/i.test(line)) continue;
+
+                let title = '';
+                let location = 'Malaysia';
+                const pMatch = line.match(/Posting Date\\s*([0-9\\/\\-]+)/i);
+                const posted = pMatch ? pMatch[1].trim() : '';
+
+                // Jika lokasi berada pada baris sama: "Perak, Malaysia • Posting Date 11/27/2026"
+                const beforeBullet = line.split('•')[0].trim();
+                if (beforeBullet && !/Posting Date/i.test(beforeBullet)) {
+                    location = beforeBullet;
+                }
+
+                // Cari tajuk kerja 1-2 baris di atas baris Posting Date
+                for (let back = 1; back <= 3; back++) {
+                    const prev = bodyLines[i - back];
+                    if (!prev) continue;
+                    const up = prev.toUpperCase();
+                    if (ignoreTitles.has(up)) continue;
+                    if (/Posting Date/i.test(prev) || /OPEN JOBS/i.test(prev)) continue;
+                    if ((prev.includes('Malaysia') || prev.includes(',')) && location === 'Malaysia' && back === 1) {
+                        location = prev;
+                        continue;
+                    }
+                    if (prev.length >= 4 && prev.length <= 120) {
+                        title = prev;
+                        break;
+                    }
+                }
+
+                if (title && !seen.has(title.toLowerCase())) {
+                    seen.add(title.toLowerCase());
+                    results.push({ title, url: defaultUrl, location, posted });
+                }
+            }
+
+            return results;
+        }""",
+        portal_url,
+    )
 
 def scrape_petronas(context):
     portal_url = "https://careers.petronas.com/en/sites/CX_1/jobs"
@@ -264,32 +408,18 @@ def scrape_petronas(context):
     intercepted_reqs = []
     intercepted_origin = None
     api_total_count = None
-    discovered_origins = set()
-    observed_api_logs = []
-
-    def inspect_url(url_str, status=None):
-        discovered_origins.update(discover_oracle_origins(url_str))
-        low = url_str.lower()
-        is_static = any(low.split("?")[0].endswith(ext) for ext in (".js", ".css", ".png", ".jpg", ".jpeg", ".svg", ".woff", ".woff2", ".gif", ".ico"))
-        if not is_static and any(k in low for k in ("oraclecloud", "hcmrestapi", "requisition", "api", "search", "jobs", "site", "graphql")):
-            entry = f"{status or 'REQ'} {url_str[:140]}"
-            if entry not in observed_api_logs and len(observed_api_logs) < 15:
-                observed_api_logs.append(entry)
-
-    def handle_request(request):
-        inspect_url(request.url)
 
     def handle_response(response):
         nonlocal intercepted_origin, api_total_count
-        inspect_url(response.url, response.status)
         if response.status != 200:
             return
+        url_low = response.url.lower()
         ctype = (response.headers.get("content-type") or "").lower()
-        if "json" not in ctype:
+        if "json" not in ctype and "hcmrestapi" not in url_low and "requisition" not in url_low:
             return
         try:
             data = response.json()
-            reqs, total = extract_requisitions_from_json(data)
+            reqs, total = find_oracle_jobs_in_payload(data)
             if total is not None:
                 api_total_count = total
             if reqs:
@@ -299,161 +429,118 @@ def scrape_petronas(context):
         except Exception:
             pass
 
-    page.on("request", handle_request)
     page.on("response", handle_response)
 
     try:
         resp = page.goto(portal_url, wait_until="domcontentloaded", timeout=60000)
         http_status = resp.status if resp else None
-        print(f"[PETRONAS] HTTP Status: {http_status} | Final URL: {page.url}")
+        print(f"[PETRONAS] HTTP Status: {http_status}")
 
-        # Tunggu 5 saat dahulu, kemudian klik banner cookie jika ada
+        # Tunggu pemuatan awal & klik banner cookie jika ada
         page.wait_for_timeout(5000)
-        cookie_selectors = [
-            "#onetrust-accept-btn-handler",
-            'button:has-text("Accept All")',
-            'button:has-text("Accept")',
-            'button:has-text("I Agree")',
-            'button:has-text("Allow All")',
-            'button:has-text("OK")',
-        ]
-        for sel in cookie_selectors:
+        for sel in ["#onetrust-accept-btn-handler", 'button:has-text("Accept All")', 'button:has-text("Accept")', 'button:has-text("I Agree")']:
             try:
-                loc = page.locator(sel).first
-                if loc.count() > 0 and loc.is_visible():
-                    loc.click(timeout=2000)
-                    print(f"[PETRONAS] Clicked cookie button: {sel}")
+                btn = page.locator(sel).first
+                if btn.count() > 0 and btn.is_visible():
+                    btn.click(timeout=2000)
                     page.wait_for_timeout(2000)
                     break
             except Exception:
                 pass
 
-        # Tatal ke bawah sedikit untuk mencetuskan pemuatan senarai kerja
-        try:
-            page.evaluate("window.scrollTo(0, 500)")
-        except Exception:
-            pass
-
-        # Tunggu sehingga 15 saat (berhenti awal sebaik sahaja data API masuk)
-        for _ in range(15):
+        # Tunggu sehingga data API atau teks "Posting Date" muncul (maksimum 18 saat)
+        for _ in range(18):
             if intercepted_reqs:
                 break
+            try:
+                body_check = page.inner_text("body")
+                if "Posting Date" in body_check or "0 OPEN JOBS" in body_check.upper():
+                    break
+            except Exception:
+                pass
             page.wait_for_timeout(1000)
 
-        # Kumpulkan semua alamat pelayan Oracle daripada kod HTML, skrip & iframe
+        # Tatal sedikit untuk pastikan semua kad terpapar
         try:
-            html_content = page.content()
-            discovered_origins.update(discover_oracle_origins(html_content))
-            perf_urls = page.evaluate("() => performance.getEntriesByType('resource').map(e => e.name)")
-            for u in perf_urls:
-                discovered_origins.update(discover_oracle_origins(u))
+            page.evaluate("window.scrollTo(0, 600)")
+            page.wait_for_timeout(1500)
         except Exception:
             pass
 
-        frame_urls = [f.url for f in page.frames if f.url]
-        for fu in frame_urls:
-            discovered_origins.update(discover_oracle_origins(fu))
-
-        print(f"[PETRONAS] Discovered Oracle origins: {sorted(discovered_origins)}")
-        print(f"[PETRONAS] Frames ({len(frame_urls)}): {frame_urls[:5]}")
-        print(f"[PETRONAS] Observed API/Net logs: {observed_api_logs[:8]}")
         print(f"[PETRONAS] Intercepted API jobs: {len(intercepted_reqs)} (TotalJobsCount={api_total_count})")
 
-        # KAEDAH 1: Data daripada trafik JSON yang ditangkap terus
+        # KAEDAH 1: Data daripada trafik JSON Oracle yang ditangkap
         if intercepted_reqs:
-            jobs = format_oracle_jobs(intercepted_reqs, api_origin=intercepted_origin, site_code="CX_1")
+            jobs = format_oracle_jobs(intercepted_reqs, page, api_origin=intercepted_origin, site_code="CX_1")
+            if jobs:
+                return {"status": "ok", "portal": portal_url, "jobs": jobs}
+
+        # KAEDAH 2: Terus daripada paparan kad & teks skrin (termasuk Shadow DOM)
+        rendered_items = extract_petronas_from_rendered_page(page, portal_url)
+        print(f"[PETRONAS] Rendered page extracted jobs: {len(rendered_items)}")
+
+        if rendered_items:
+            jobs = []
+            for item in rendered_items[:20]:
+                closing_raw = "Aktif (Semak portal)"
+                if item.get("posted"):
+                    closing_raw = f"Dibuka {item['posted']} • Semak tutup di portal"
+                closing_iso = None
+                is_closed = False
+
+                # Jika ada pautan khusus jawatan (/job/ID), cuba semak tarikh tutup sebenar
+                if "/job/" in item["url"] and len(jobs) < 10:
+                    detail = context.new_page()
+                    try:
+                        detail.goto(item["url"], wait_until="domcontentloaded", timeout=20000)
+                        detail.wait_for_timeout(2000)
+                        ld_raw, ld_parsed, _ = extract_jsonld(detail)
+                        if ld_parsed:
+                            closing_raw = ld_raw
+                            closing_iso = ld_parsed.strftime("%Y-%m-%d")
+                            is_closed = ld_parsed.date() < datetime.now(MYT).date()
+                        else:
+                            raw, parsed = extract_closing_date(detail.inner_text("body"))
+                            if raw and parsed:
+                                closing_raw = raw
+                                closing_iso = parsed.strftime("%Y-%m-%d")
+                                is_closed = parsed.date() < datetime.now(MYT).date()
+                    except Exception:
+                        pass
+                    finally:
+                        detail.close()
+
+                jobs.append({
+                    "title": item["title"],
+                    "url": item["url"],
+                    "location": item.get("location") or "Malaysia",
+                    "closing_date_text": closing_raw,
+                    "closing_date_iso": closing_iso,
+                    "is_closed": is_closed
+                })
             return {"status": "ok", "portal": portal_url, "jobs": jobs}
 
-        # KAEDAH 2: Tembak terus pelayan Oracle HCM yang dijumpai melalui Python (bypass sekatan pelayar)
-        sorted_origins = sorted(
-            discovered_origins,
-            key=lambda x: (0 if ".fa." in x else 1, x)
-        )
-        for origin in sorted_origins:
-            for site_code in ["CX_1", "CX_7"]:
-                api_url = (
-                    f"{origin}/hcmRestApi/resources/latest/recruitingCEJobRequisitions"
-                    f"?onlyData=true&expand=requisitionList.secondaryLocations"
-                    f"&finder=findReqs;siteNumber={site_code},limit=20,sortBy=POSTING_DATES_DESC"
-                )
-                try:
-                    data = fetch_json(api_url, timeout=20)
-                    reqs, total = extract_requisitions_from_json(data)
-                    print(f"[PETRONAS] Direct API {origin} ({site_code}) -> {len(reqs)} jobs (Total={total})")
-                    if total is not None:
-                        api_total_count = total
-                    if reqs:
-                        jobs = format_oracle_jobs(reqs, api_origin=origin, site_code=site_code)
-                        return {"status": "ok", "portal": portal_url, "jobs": jobs}
-                except Exception as ex:
-                    print(f"[PETRONAS] Direct API {origin} ({site_code}) error: {ex}")
+        # Semak bilangan OPEN JOBS pada teks halaman sebelum isytihar NO JOB
+        body_full = page.inner_text("body") or ""
+        open_match = re.search(r"(\d+)\s+OPEN\s+JOBS", body_full, re.IGNORECASE)
+        if open_match:
+            count_on_page = int(open_match.group(1))
+            print(f"[PETRONAS] Teks portal menunjukkan: {count_on_page} OPEN JOBS")
+            if count_on_page == 0:
+                return {"status": "ok", "portal": portal_url, "jobs": []}
+            return {
+                "status": "error",
+                "error": f"Portal memaparkan {count_on_page} OPEN JOBS tetapi kad belum sempat dimuatkan.",
+                "portal": portal_url,
+                "jobs": []
+            }
 
-        # KAEDAH 3: Imbas DOM pada halaman utama DAN semua iframe
-        dom_jobs = []
-        seen_urls = set()
-        for frame in page.frames:
-            try:
-                found = frame.evaluate(
-                    """() => {
-                        const results = [];
-                        const cards = document.querySelectorAll('.job-tile, [data-qa="searchResultItem"], .job-list-item, .job-grid-item, li.search-results-item');
-                        cards.forEach(card => {
-                            const titleEl = card.querySelector('.job-tile__title, .job-list-item__title, [data-qa="jobTitle"], h2, h3, span[data-bind*="Title"]');
-                            const linkEl = card.querySelector('a[href]');
-                            const locEl = card.querySelector('.job-tile__subheader, .job-list-item__location, [data-qa="jobLocation"]');
-                            let title = titleEl ? titleEl.innerText.trim() : '';
-                            if (!title && linkEl) title = (linkEl.getAttribute('aria-label') || linkEl.getAttribute('title') || linkEl.innerText || '').trim();
-                            let href = linkEl ? linkEl.getAttribute('href') : '';
-                            if (!title || title.length < 3) return;
-                            results.push({
-                                title: title.split('\\n')[0].trim(),
-                                url: href ? new URL(href, window.location.href).href : window.location.href,
-                                location: locEl ? locEl.innerText.trim().split('\\n')[0] : 'Malaysia'
-                            });
-                        });
-                        if (results.length === 0) {
-                            document.querySelectorAll('a[href*="/job/"], a[href*="/requisitions/"]').forEach(a => {
-                                const fullUrl = new URL(a.getAttribute('href'), window.location.href).href;
-                                let title = (a.innerText || a.getAttribute('aria-label') || a.getAttribute('title') || '').trim();
-                                if (!title && a.parentElement) title = a.parentElement.innerText.trim();
-                                title = title.split('\\n')[0].trim();
-                                if (!title || title.length < 3) return;
-                                results.push({ title, url: fullUrl, location: 'Malaysia' });
-                            });
-                        }
-                        return results;
-                    }"""
-                )
-                for item in found:
-                    if item["url"] not in seen_urls:
-                        seen_urls.add(item["url"])
-                        dom_jobs.append({
-                            "title": item["title"],
-                            "url": item["url"],
-                            "location": item["location"],
-                            "closing_date_text": "Semak di portal",
-                            "closing_date_iso": None,
-                            "is_closed": False
-                        })
-            except Exception:
-                pass
-
-        print(f"[PETRONAS] DOM extracted jobs: {len(dom_jobs)}")
-        if dom_jobs:
-            return {"status": "ok", "portal": portal_url, "jobs": dom_jobs[:15]}
-
-        # Log teks kandungan sebenar (buang menu atas) untuk semakan tepat
-        body_full = (page.inner_text("body") or "").replace("\n", " ")
-        body_tail = body_full[-500:] if len(body_full) > 500 else body_full
-        print(f"[PETRONAS] Page title: {page.title()}")
-        print(f"[PETRONAS] Body tail: {body_tail}")
-
-        if api_total_count == 0 or "0 results" in body_full.lower() or "no open" in body_full.lower():
+        if api_total_count == 0:
             return {"status": "ok", "portal": portal_url, "jobs": []}
 
         return {
             "status": "error",
-            "error": f"Gagal kesan API/senarai kerja PETRONAS (HTTP {http_status})",
+            "error": f"Portal PETRONAS tidak memaparkan senarai kerja pada sync ini (HTTP {http_status}).",
             "portal": portal_url,
             "jobs": []
         }
