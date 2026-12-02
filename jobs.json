@@ -1,5 +1,5 @@
 {
-  "last_sync": "02 Dec 2026, 11:20 AM MYT",
+  "last_sync": "02 Dec 2026, 11:48 AM MYT",
   "tnb": {
     "status": "ok",
     "portal": "https://jobs.tnb.com.my/search/",
@@ -23,9 +23,9 @@
       {
         "title": "Executive (Architect)",
         "url": "https://jobs.tnb.com.my/job/Kuala-Lumpur-Executive-%28Architect%29-WP-K-59200/1371022666/",
-        "location": "Malaysia",
-        "closing_date_text": "Semak di portal",
-        "closing_date_iso": null,
+        "location": "Language  ",
+        "closing_date_text": "18 December 2026",
+        "closing_date_iso": "2026-12-18",
         "is_closed": false
       },
       {
@@ -55,7 +55,7 @@
       {
         "title": "Executive (Resort)",
         "url": "https://jobs.tnb.com.my/job/Kuala-Lumpur-Executive-%28Resort%29-WP-K-59200/1371021866/",
-        "location": "Language  ",
+        "location": "Malaysia",
         "closing_date_text": "Semak di portal",
         "closing_date_iso": null,
         "is_closed": false
