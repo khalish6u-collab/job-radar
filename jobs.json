@@ -1,17 +1,9 @@
 {
-  "last_sync": "03 Dec 2026, 04:09 AM MYT",
+  "last_sync": "03 Dec 2026, 06:08 AM MYT",
   "tnb": {
     "status": "ok",
     "portal": "https://jobs.tnb.com.my/search/",
     "jobs": [
-      {
-        "title": "Juruteknik T/Tertinggi (Modeler)",
-        "url": "https://jobs.tnb.com.my/job/Juruteknik-TTertinggi-%28Modeler%29/1371059966/",
-        "location": "Location: MY",
-        "closing_date_text": "Aktif (Semak portal)",
-        "closing_date_iso": null,
-        "is_closed": false
-      },
       {
         "title": "Penolong Pegawai Perubatan",
         "url": "https://jobs.tnb.com.my/job/Penolong-Pegawai-Perubatan/1371056966/",
@@ -21,16 +13,16 @@
         "is_closed": false
       },
       {
-        "title": "Executive (Architect)",
-        "url": "https://jobs.tnb.com.my/job/Kuala-Lumpur-Executive-%28Architect%29-WP-K-59200/1371022666/",
-        "location": "Location: Kuala Lumpur, WP Kuala Lumpur, MY, 59200",
-        "closing_date_text": "18 Dec 2026",
-        "closing_date_iso": "2026-12-18",
+        "title": "Juruteknik T/Tertinggi (Modeler)",
+        "url": "https://jobs.tnb.com.my/job/Juruteknik-TTertinggi-%28Modeler%29/1371059966/",
+        "location": "Location: MY",
+        "closing_date_text": "Aktif (Semak portal)",
+        "closing_date_iso": null,
         "is_closed": false
       },
       {
-        "title": "Executive (Wayleave Services)",
-        "url": "https://jobs.tnb.com.my/job/Kuala-Lumpur-Executive-%28Wayleave-Services%29-WP-K-59200/1371022166/",
+        "title": "Executive (Architect)",
+        "url": "https://jobs.tnb.com.my/job/Kuala-Lumpur-Executive-%28Architect%29-WP-K-59200/1371022666/",
         "location": "Location: Kuala Lumpur, WP Kuala Lumpur, MY, 59200",
         "closing_date_text": "18 Dec 2026",
         "closing_date_iso": "2026-12-18",
@@ -61,8 +53,8 @@
         "is_closed": false
       },
       {
-        "title": "Executive (Rental)",
-        "url": "https://jobs.tnb.com.my/job/Kuala-Lumpur-Executive-%28Rental%29-WP-K-59200/1371021466/",
+        "title": "Executive (Wayleave Services)",
+        "url": "https://jobs.tnb.com.my/job/Kuala-Lumpur-Executive-%28Wayleave-Services%29-WP-K-59200/1371022166/",
         "location": "Location: Kuala Lumpur, WP Kuala Lumpur, MY, 59200",
         "closing_date_text": "18 Dec 2026",
         "closing_date_iso": "2026-12-18",
@@ -71,6 +63,14 @@
       {
         "title": "Executive (Building Information Modeling)",
         "url": "https://jobs.tnb.com.my/job/Kuala-Lumpur-Executive-%28Building-Information-Modeling%29-WP-K-59200/1371021566/",
+        "location": "Location: Kuala Lumpur, WP Kuala Lumpur, MY, 59200",
+        "closing_date_text": "18 Dec 2026",
+        "closing_date_iso": "2026-12-18",
+        "is_closed": false
+      },
+      {
+        "title": "Executive (Rental)",
+        "url": "https://jobs.tnb.com.my/job/Kuala-Lumpur-Executive-%28Rental%29-WP-K-59200/1371021466/",
         "location": "Location: Kuala Lumpur, WP Kuala Lumpur, MY, 59200",
         "closing_date_text": "18 Dec 2026",
         "closing_date_iso": "2026-12-18",
