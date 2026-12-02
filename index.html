@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TNB & PETRONAS 24/7 Live Job Radar</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --border: #1f2937;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --tnb-blue: #0054a6;
+      --tnb-red: #ed1c24;
+      --petronas: #00a19c;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --ok: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 24px 16px 60px; }
+    .container { max-width: 1120px; margin: 0 auto; }
+
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 16px; background: var(--card); border: 1px solid var(--border);
+      padding: 20px 24px; border-radius: 16px; margin-bottom: 24px;
+    }
+    .brand-group { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .logos { display: flex; align-items: center; gap: 12px; }
+    .logo-pill {
+      display: flex; align-items: center; gap: 8px; background: #0f172a;
+      border: 1px solid var(--border); padding: 8px 14px; border-radius: 12px; font-weight: 800; letter-spacing: 0.5px;
+    }
+    .title-area h1 { font-size: 1.35rem; font-weight: 800; }
+    .title-area p { color: var(--muted); font-size: 0.88rem; margin-top: 2px; }
+
+    .sync-box { text-align: right; }
+    .live-pill {
+      display: inline-flex; align-items: center; gap: 8px; background: rgba(16, 185, 129, 0.14);
+      color: var(--ok); border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); animation: pulse 1.6s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+    .sync-time { font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 22px; }
+    .company-col {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 16px;
+    }
+    .col-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    .col-title { display: flex; align-items: center; gap: 10px; font-size: 1.15rem; font-weight: 800; }
+    .count-badge {
+      padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+      background: #1f2937; color: var(--text);
+    }
+
+    .job-card {
+      background: #0f172a; border: 1px solid var(--border); border-left: 4px solid var(--tnb-blue);
+      border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .job-card.petronas { border-left-color: var(--petronas); }
+    .job-title { font-size: 1rem; font-weight: 700; color: #fff; text-decoration: none; }
+    .job-title:hover { text-decoration: underline; }
+    .meta { display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.82rem; color: var(--muted); }
+    .deadline-row {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 4px; padding-top: 10px; border-top: 1px dashed var(--border); gap: 8px;
+    }
+    .deadline-badge {
+      font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 8px;
+      background: rgba(245, 158, 11, 0.15); color: var(--warn);
+    }
+    .deadline-badge.urgent { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .deadline-badge.safe { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; }
+    .apply-btn {
+      font-size: 0.8rem; font-weight: 700; text-decoration: none; color: #fff;
+      background: var(--tnb-blue); padding: 6px 12px; border-radius: 8px; white-space: nowrap;
+    }
+    .apply-btn.petronas { background: var(--petronas); color: #042f2e; }
+
+    .no-job-box {
+      text-align: center; padding: 42px 20px; border: 2px dashed #374151;
+      border-radius: 14px; background: rgba(239, 68, 68, 0.05);
+    }
+    .no-job-tag {
+      display: inline-block; font-size: 1.5rem; font-weight: 900; letter-spacing: 2px;
+      color: var(--danger); background: rgba(239, 68, 68, 0.15);
+      padding: 8px 20px; border-radius: 10px; margin-bottom: 10px;
+    }
+    .no-job-box p { color: var(--muted); font-size: 0.88rem; }
+
+    .error-box {
+      padding: 18px; border-radius: 12px; background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.35); color: #fde68a; font-size: 0.88rem;
+    }
+    .portal-link { color: #93c5fd; font-size: 0.82rem; text-decoration: none; }
+    .portal-link:hover { text-decoration: underline; }
+    .closed-note { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand-group">
+        <div class="logos">
+          <!-- Logo Vektor TNB -->
+          <div class="logo-pill" style="border-color: rgba(0,84,166,0.6);">
+            <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+              <rect width="32" height="32" rx="7" fill="#0054A6"/>
+              <path d="M18 4L8 18H15L13 28L24 14H17L18 4Z" fill="#ED1C24"/>
+            </svg>
+            <span style="color:#60a5fa;">TNB</span>
+          </div>
+          <!-- Logo Vektor PETRONAS -->
+          <div class="logo-pill" style="border-color: rgba(0,161,156,0.6);">
+            <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+              <rect width="32" height="32" rx="7" fill="#042f2e"/>
+              <path d="M16 4C16 4 7 14 7 20C7 24.97 11.03 29 16 29C20.97 29 25 24.97 25 20C25 14 16 4 16 4Z" fill="#00A19C"/>
+              <circle cx="16" cy="20" r="4.5" fill="#042f2e"/>
+            </svg>
+            <span style="color:#2dd4bf;">PETRONAS</span>
+          </div>
+        </div>
+        <div class="title-area">
+          <h1>Live Job Radar (24/7 Auto-Sync)</h1>
+          <p>Pantauan automatik portal kerjaya rasmi TNB & PETRONAS setiap 2 jam</p>
+        </div>
+      </div>
+
+      <div class="sync-box">
+        <div class="live-pill"><span class="dot"></span> AUTO-SYNC 24 JAM AKTIF</div>
+        <div class="sync-time" id="lastSync">Memuatkan data sync...</div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Kolum TNB -->
+      <section class="company-col">
+        <div class="col-header">
+          <div class="col-title">
+            <span style="color:#60a5fa;">Tenaga Nasional Berhad (TNB)</span>
+          </div>
+          <span class="count-badge" id="tnbCount">0 Aktif</span>
+        </div>
+        <div id="tnbList"></div>
+        <a class="portal-link" href="https://jobs.tnb.com.my/search/" target="_blank">Buka Portal Rasmi TNB &rarr;</a>
+      </section>
+
+      <!-- Kolum PETRONAS -->
+      <section class="company-col">
+        <div class="col-header">
+          <div class="col-title">
+            <span style="color:#2dd4bf;">PETRONAS</span>
+          </div>
+          <span class="count-badge" id="petronasCount">0 Aktif</span>
+        </div>
+        <div id="petronasList"></div>
+        <a class="portal-link" href="https://careers.petronas.com/en/sites/CX_1/jobs" target="_blank">Buka Portal Rasmi PETRONAS &rarr;</a>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    function daysRemaining(isoDate) {
+      if (!isoDate) return null;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const target = new Date(isoDate + "T00:00:00");
+      return Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+    }
+
+    function renderCompany(data, containerId, countId, brand) {
+      const container = document.getElementById(containerId);
+      const countEl = document.getElementById(countId);
+
+      if (!data) {
+        container.innerHTML = `<div class="error-box">Menunggu pusingan sync pertama daripada GitHub Actions...</div>`;
+        return;
+      }
+
+      if (data.status === "error") {
+        countEl.textContent = "Ralat Sync";
+        container.innerHTML = `
+          <div class="error-box">
+            <strong>Portal tidak dapat dicapai pada sync terakhir.</strong><br/>
+            Sistem akan cuba semula secara automatik dalam pusingan 2 jam seterusnya.
+          </div>`;
+        return;
+      }
+
+      const activeJobs = (data.jobs || []).filter(j => {
+        if (j.is_closed) return false;
+        const diff = daysRemaining(j.closing_date_iso);
+        return diff === null || diff >= 0;
+      });
+      const closedCount = (data.jobs || []).length - activeJobs.length;
+
+      countEl.textContent = `${activeJobs.length} Aktif`;
+
+      if (activeJobs.length === 0) {
+        container.innerHTML = `
+          <div class="no-job-box">
+            <div class="no-job-tag">NO JOB</div>
+            <p>Tiada jawatan aktif dibuka buat masa ini. Semua jawatan telah ditutup atau belum diiklankan.</p>
+            ${closedCount > 0 ? `<div class="closed-note">(${closedCount} jawatan dikesan sudah melepasi tarikh tutup)</div>` : ""}
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = activeJobs.map(job => {
+        const days = daysRemaining(job.closing_date_iso);
+        let badgeClass = "";
+        let deadlineLabel = `Tutup: ${job.closing_date_text || "Semak di portal"}`;
+
+        if (days !== null) {
+          if (days === 0) { badgeClass = "urgent"; deadlineLabel = `Tutup HARI INI (${job.closing_date_text})`; }
+          else if (days <= 5) { badgeClass = "urgent"; deadlineLabel = `Tinggal ${days} hari (${job.closing_date_text})`; }
+          else { badgeClass = "safe"; deadlineLabel = `Tinggal ${days} hari (${job.closing_date_text})`; }
+        }
+
+        return `
+          <div class="job-card ${brand}">
+            <a class="job-title" href="${job.url}" target="_blank">${job.title}</a>
+            <div class="meta"><span>Lokasi: ${job.location || "Malaysia"}</span></div>
+            <div class="deadline-row">
+              <span class="deadline-badge ${badgeClass}">${deadlineLabel}</span>
+              <a class="apply-btn ${brand}" href="${job.url}" target="_blank">Apply &rarr;</a>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    async function loadData() {
+      try {
+        const res = await fetch(`./jobs.json?t=${Date.now()}`);
+        if (!res.ok) throw new Error("Tiada fail jobs.json lagi");
+        const data = await res.json();
+        document.getElementById("lastSync").textContent = `Sync Terakhir: ${data.last_sync}`;
+        renderCompany(data.tnb, "tnbList", "tnbCount", "tnb");
+        renderCompany(data.petronas, "petronasList", "petronasCount", "petronas");
+      } catch (err) {
+        document.getElementById("lastSync").textContent = "Menunggu sync pertama...";
+        renderCompany(null, "tnbList", "tnbCount", "tnb");
+        renderCompany(null, "petronasList", "petronasCount", "petronas");
+      }
+    }
+
+    loadData();
+    // Auto-refresh paparan dashboard setiap 5 minit jika tab dibuka
+    setInterval(loadData, 5 * 60 * 1000);
+  </script>
+</body>
+</html>
