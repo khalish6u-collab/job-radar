@@ -1,0 +1,37 @@
+name: Auto-Sync TNB & PETRONAS 24/7
+
+on:
+  schedule:
+    - cron: '0 */2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-jobs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Muat turun repositori
+        uses: actions/checkout@v4
+
+      - name: Sediakan Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Pasang Playwright & Chromium
+        run: |
+          pip install playwright
+          playwright install chromium
+
+      - name: Jalankan Scraper TNB & PETRONAS
+        run: python scraper.py
+
+      - name: Simpan dan kemas kini jobs.json
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "Job Radar Bot"
+          git add jobs.json
+          git diff --staged --quiet || git commit -m "Auto-sync jawatan $(date -u +'%Y-%m-%d %H:%M UTC')"
+          git push
