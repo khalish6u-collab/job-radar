@@ -1,0 +1,86 @@
+{
+  "last_sync": "02 Dec 2026, 11:20 AM MYT",
+  "tnb": {
+    "status": "ok",
+    "portal": "https://jobs.tnb.com.my/search/",
+    "jobs": [
+      {
+        "title": "Juruteknik T/Tertinggi (Modeler)",
+        "url": "https://jobs.tnb.com.my/job/Juruteknik-TTertinggi-%28Modeler%29/1371059966/",
+        "location": "Language  ",
+        "closing_date_text": "Iklan",
+        "closing_date_iso": null,
+        "is_closed": false
+      },
+      {
+        "title": "Penolong Pegawai Perubatan",
+        "url": "https://jobs.tnb.com.my/job/Penolong-Pegawai-Perubatan/1371056966/",
+        "location": "Language  ",
+        "closing_date_text": "Iklan",
+        "closing_date_iso": null,
+        "is_closed": false
+      },
+      {
+        "title": "Executive (Architect)",
+        "url": "https://jobs.tnb.com.my/job/Kuala-Lumpur-Executive-%28Architect%29-WP-K-59200/1371022666/",
+        "location": "Malaysia",
+        "closing_date_text": "Semak di portal",
+        "closing_date_iso": null,
+        "is_closed": false
+      },
+      {
+        "title": "Executive (Quantity Surveyor)",
+        "url": "https://jobs.tnb.com.my/job/Kuala-Lumpur-Executive-%28Quantity-Surveyor%29-WP-K-59200/1371021666/",
+        "location": "Language  ",
+        "closing_date_text": "18 December 2026",
+        "closing_date_iso": "2026-12-18",
+        "is_closed": false
+      },
+      {
+        "title": "Executive (Wayleave Services)",
+        "url": "https://jobs.tnb.com.my/job/Kuala-Lumpur-Executive-%28Wayleave-Services%29-WP-K-59200/1371022166/",
+        "location": "Language  ",
+        "closing_date_text": "18 December 2026",
+        "closing_date_iso": "2026-12-18",
+        "is_closed": false
+      },
+      {
+        "title": "Executive (Land Procurement)",
+        "url": "https://jobs.tnb.com.my/job/Kuala-Lumpur-Executive-%28Land-Procurement%29-WP-K-59200/1371021966/",
+        "location": "Language  ",
+        "closing_date_text": "18 December 2026",
+        "closing_date_iso": "2026-12-18",
+        "is_closed": false
+      },
+      {
+        "title": "Executive (Resort)",
+        "url": "https://jobs.tnb.com.my/job/Kuala-Lumpur-Executive-%28Resort%29-WP-K-59200/1371021866/",
+        "location": "Language  ",
+        "closing_date_text": "Semak di portal",
+        "closing_date_iso": null,
+        "is_closed": false
+      },
+      {
+        "title": "Executive (Building Information Modeling)",
+        "url": "https://jobs.tnb.com.my/job/Kuala-Lumpur-Executive-%28Building-Information-Modeling%29-WP-K-59200/1371021566/",
+        "location": "Language  ",
+        "closing_date_text": "18 December 2026",
+        "closing_date_iso": "2026-12-18",
+        "is_closed": false
+      },
+      {
+        "title": "Executive (Rental)",
+        "url": "https://jobs.tnb.com.my/job/Kuala-Lumpur-Executive-%28Rental%29-WP-K-59200/1371021466/",
+        "location": "Language  ",
+        "closing_date_text": "18 December 2026",
+        "closing_date_iso": "2026-12-18",
+        "is_closed": false
+      }
+    ]
+  },
+  "petronas": {
+    "status": "ok",
+    "portal": "https://careers.petronas.com/en/sites/CX_1/jobs",
+    "jobs": []
+  }
+}
