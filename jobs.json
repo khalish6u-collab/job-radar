@@ -1,5 +1,5 @@
 {
-  "last_sync": "04 Dec 2026, 11:23 PM MYT",
+  "last_sync": "05 Dec 2026, 01:17 AM MYT",
   "tnb": {
     "status": "ok",
     "portal": "https://jobs.tnb.com.my/search/",
@@ -29,11 +29,11 @@
         "is_closed": false
       },
       {
-        "title": "Executive (Rental)",
-        "url": "https://jobs.tnb.com.my/job/Kuala-Lumpur-Executive-%28Rental%29-WP-K-59200/1371021466/",
+        "title": "Executive (Resort)",
+        "url": "https://jobs.tnb.com.my/job/Kuala-Lumpur-Executive-%28Resort%29-WP-K-59200/1371021866/",
         "location": "Location: Kuala Lumpur, WP Kuala Lumpur, MY, 59200",
-        "closing_date_text": "18 Dec 2026",
-        "closing_date_iso": "2026-12-18",
+        "closing_date_text": "Aktif (Semak portal)",
+        "closing_date_iso": null,
         "is_closed": false
       },
       {
@@ -45,11 +45,11 @@
         "is_closed": false
       },
       {
-        "title": "Executive (Resort)",
-        "url": "https://jobs.tnb.com.my/job/Kuala-Lumpur-Executive-%28Resort%29-WP-K-59200/1371021866/",
+        "title": "Executive (Land Procurement)",
+        "url": "https://jobs.tnb.com.my/job/Kuala-Lumpur-Executive-%28Land-Procurement%29-WP-K-59200/1371021966/",
         "location": "Location: Kuala Lumpur, WP Kuala Lumpur, MY, 59200",
-        "closing_date_text": "Aktif (Semak portal)",
-        "closing_date_iso": null,
+        "closing_date_text": "18 Dec 2026",
+        "closing_date_iso": "2026-12-18",
         "is_closed": false
       },
       {
@@ -61,8 +61,8 @@
         "is_closed": false
       },
       {
-        "title": "Executive (Land Procurement)",
-        "url": "https://jobs.tnb.com.my/job/Kuala-Lumpur-Executive-%28Land-Procurement%29-WP-K-59200/1371021966/",
+        "title": "Executive (Rental)",
+        "url": "https://jobs.tnb.com.my/job/Kuala-Lumpur-Executive-%28Rental%29-WP-K-59200/1371021466/",
         "location": "Location: Kuala Lumpur, WP Kuala Lumpur, MY, 59200",
         "closing_date_text": "18 Dec 2026",
         "closing_date_iso": "2026-12-18",
