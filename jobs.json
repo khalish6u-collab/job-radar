@@ -1,5 +1,5 @@
 {
-  "last_sync": "10 Dec 2026, 03:21 AM MYT",
+  "last_sync": "10 Dec 2026, 05:21 AM MYT",
   "tnb": {
     "status": "ok",
     "portal": "https://jobs.tnb.com.my/search/",
@@ -37,16 +37,16 @@
         "is_closed": false
       },
       {
-        "title": "Executive (Rental)",
-        "url": "https://jobs.tnb.com.my/job/Kuala-Lumpur-Executive-%28Rental%29-WP-K-59200/1371021466/",
+        "title": "Executive (Land Procurement)",
+        "url": "https://jobs.tnb.com.my/job/Kuala-Lumpur-Executive-%28Land-Procurement%29-WP-K-59200/1371021966/",
         "location": "Location: Kuala Lumpur, WP Kuala Lumpur, MY, 59200",
         "closing_date_text": "18 Dec 2026",
         "closing_date_iso": "2026-12-18",
         "is_closed": false
       },
       {
-        "title": "Executive (Land Procurement)",
-        "url": "https://jobs.tnb.com.my/job/Kuala-Lumpur-Executive-%28Land-Procurement%29-WP-K-59200/1371021966/",
+        "title": "Executive (Wayleave Services)",
+        "url": "https://jobs.tnb.com.my/job/Kuala-Lumpur-Executive-%28Wayleave-Services%29-WP-K-59200/1371022166/",
         "location": "Location: Kuala Lumpur, WP Kuala Lumpur, MY, 59200",
         "closing_date_text": "18 Dec 2026",
         "closing_date_iso": "2026-12-18",
@@ -77,8 +77,8 @@
         "is_closed": false
       },
       {
-        "title": "Executive (Wayleave Services)",
-        "url": "https://jobs.tnb.com.my/job/Kuala-Lumpur-Executive-%28Wayleave-Services%29-WP-K-59200/1371022166/",
+        "title": "Executive (Rental)",
+        "url": "https://jobs.tnb.com.my/job/Kuala-Lumpur-Executive-%28Rental%29-WP-K-59200/1371021466/",
         "location": "Location: Kuala Lumpur, WP Kuala Lumpur, MY, 59200",
         "closing_date_text": "18 Dec 2026",
         "closing_date_iso": "2026-12-18",
