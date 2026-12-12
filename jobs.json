@@ -1,5 +1,5 @@
 {
-  "last_sync": "12 Dec 2026, 07:21 PM MYT",
+  "last_sync": "12 Dec 2026, 09:34 PM MYT",
   "tnb": {
     "status": "ok",
     "portal": "https://jobs.tnb.com.my/search/",
@@ -29,6 +29,14 @@
         "is_closed": false
       },
       {
+        "title": "Executive (Resort)",
+        "url": "https://jobs.tnb.com.my/job/Kuala-Lumpur-Executive-%28Resort%29-WP-K-59200/1371021866/",
+        "location": "Location: Kuala Lumpur, WP Kuala Lumpur, MY, 59200",
+        "closing_date_text": "Aktif (Semak portal)",
+        "closing_date_iso": null,
+        "is_closed": false
+      },
+      {
         "title": "Executive (Rental)",
         "url": "https://jobs.tnb.com.my/job/Kuala-Lumpur-Executive-%28Rental%29-WP-K-59200/1371021466/",
         "location": "Location: Kuala Lumpur, WP Kuala Lumpur, MY, 59200",
@@ -50,14 +58,6 @@
         "location": "Location: Kuala Lumpur, WP Kuala Lumpur, MY, 59200",
         "closing_date_text": "18 Dec 2026",
         "closing_date_iso": "2026-12-18",
-        "is_closed": false
-      },
-      {
-        "title": "Executive (Resort)",
-        "url": "https://jobs.tnb.com.my/job/Kuala-Lumpur-Executive-%28Resort%29-WP-K-59200/1371021866/",
-        "location": "Location: Kuala Lumpur, WP Kuala Lumpur, MY, 59200",
-        "closing_date_text": "Aktif (Semak portal)",
-        "closing_date_iso": null,
         "is_closed": false
       },
       {
