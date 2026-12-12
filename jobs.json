@@ -1,5 +1,5 @@
 {
-  "last_sync": "12 Dec 2026, 11:42 AM MYT",
+  "last_sync": "12 Dec 2026, 01:46 PM MYT",
   "tnb": {
     "status": "ok",
     "portal": "https://jobs.tnb.com.my/search/",
@@ -29,22 +29,6 @@
         "is_closed": false
       },
       {
-        "title": "Executive (Resort)",
-        "url": "https://jobs.tnb.com.my/job/Kuala-Lumpur-Executive-%28Resort%29-WP-K-59200/1371021866/",
-        "location": "Location: Kuala Lumpur, WP Kuala Lumpur, MY, 59200",
-        "closing_date_text": "Aktif (Semak portal)",
-        "closing_date_iso": null,
-        "is_closed": false
-      },
-      {
-        "title": "Executive (Quantity Surveyor)",
-        "url": "https://jobs.tnb.com.my/job/Kuala-Lumpur-Executive-%28Quantity-Surveyor%29-WP-K-59200/1371021666/",
-        "location": "Location: Kuala Lumpur, WP Kuala Lumpur, MY, 59200",
-        "closing_date_text": "18 Dec 2026",
-        "closing_date_iso": "2026-12-18",
-        "is_closed": false
-      },
-      {
         "title": "Executive (Land Procurement)",
         "url": "https://jobs.tnb.com.my/job/Kuala-Lumpur-Executive-%28Land-Procurement%29-WP-K-59200/1371021966/",
         "location": "Location: Kuala Lumpur, WP Kuala Lumpur, MY, 59200",
@@ -53,8 +37,24 @@
         "is_closed": false
       },
       {
+        "title": "Executive (Resort)",
+        "url": "https://jobs.tnb.com.my/job/Kuala-Lumpur-Executive-%28Resort%29-WP-K-59200/1371021866/",
+        "location": "Location: Kuala Lumpur, WP Kuala Lumpur, MY, 59200",
+        "closing_date_text": "Aktif (Semak portal)",
+        "closing_date_iso": null,
+        "is_closed": false
+      },
+      {
         "title": "Executive (Wayleave Services)",
         "url": "https://jobs.tnb.com.my/job/Kuala-Lumpur-Executive-%28Wayleave-Services%29-WP-K-59200/1371022166/",
+        "location": "Location: Kuala Lumpur, WP Kuala Lumpur, MY, 59200",
+        "closing_date_text": "18 Dec 2026",
+        "closing_date_iso": "2026-12-18",
+        "is_closed": false
+      },
+      {
+        "title": "Executive (Quantity Surveyor)",
+        "url": "https://jobs.tnb.com.my/job/Kuala-Lumpur-Executive-%28Quantity-Surveyor%29-WP-K-59200/1371021666/",
         "location": "Location: Kuala Lumpur, WP Kuala Lumpur, MY, 59200",
         "closing_date_text": "18 Dec 2026",
         "closing_date_iso": "2026-12-18",
