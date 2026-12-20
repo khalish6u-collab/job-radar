@@ -1,9 +1,18 @@
 {
-  "last_sync": "21 Dec 2026, 05:02 AM MYT",
+  "last_sync": "21 Dec 2026, 06:55 AM MYT",
   "tnb": {
     "status": "ok",
     "portal": "https://jobs.tnb.com.my/search/",
-    "jobs": []
+    "jobs": [
+      {
+        "title": "Pembantu Keselamatan (Konstable Polis Bantuan)",
+        "url": "https://jobs.tnb.com.my/job/Pembantu-Keselamatan-%28Konstable-Polis-Bantuan%29/1371394366/",
+        "location": "Location: MY",
+        "closing_date_text": "Aktif (Semak portal)",
+        "closing_date_iso": null,
+        "is_closed": false
+      }
+    ]
   },
   "petronas": {
     "status": "ok",
