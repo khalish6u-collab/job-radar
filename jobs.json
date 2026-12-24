@@ -1,9 +1,17 @@
 {
-  "last_sync": "24 Dec 2026, 09:17 AM MYT",
+  "last_sync": "24 Dec 2026, 10:59 AM MYT",
   "tnb": {
     "status": "ok",
     "portal": "https://jobs.tnb.com.my/search/",
     "jobs": [
+      {
+        "title": "Manager Doktor",
+        "url": "https://jobs.tnb.com.my/job/Pelabuhan-Klang-Manager-Doktor-Klan-50200/1372071566/",
+        "location": "Location: Klang Valley, MY, 50200",
+        "closing_date_text": "31 Dec 2026",
+        "closing_date_iso": "2026-12-31",
+        "is_closed": false
+      },
       {
         "title": "Pembantu Keselamatan (Konstable Polis Bantuan)",
         "url": "https://jobs.tnb.com.my/job/Pembantu-Keselamatan-%28Konstable-Polis-Bantuan%29/1371394366/",
@@ -18,6 +26,14 @@
     "status": "ok",
     "portal": "https://careers.petronas.com/en/sites/CX_1/jobs",
     "jobs": [
+      {
+        "title": "Manager (Programme Delivery)",
+        "url": "https://careers.petronas.com/en/sites/CX_1/jobs",
+        "location": "Malaysia",
+        "closing_date_text": "Dibuka 24/12/2026 • Semak tutup di portal",
+        "closing_date_iso": null,
+        "is_closed": false
+      },
       {
         "title": "Administrator (Residential Management)",
         "url": "https://careers.petronas.com/en/sites/CX_1/jobs",
@@ -164,14 +180,6 @@
       },
       {
         "title": "Lecturer/Senior Lecturer/Associate Professor/Professor (Chemical Engineering)",
-        "url": "https://careers.petronas.com/en/sites/CX_1/jobs",
-        "location": "Malaysia",
-        "closing_date_text": "Dibuka 29/01/2026 • Semak tutup di portal",
-        "closing_date_iso": null,
-        "is_closed": false
-      },
-      {
-        "title": "Lecturer/Senior Lecturer/Associate Professor/Professor (Geoscience)",
         "url": "https://careers.petronas.com/en/sites/CX_1/jobs",
         "location": "Malaysia",
         "closing_date_text": "Dibuka 29/01/2026 • Semak tutup di portal",
