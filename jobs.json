@@ -1,5 +1,5 @@
 {
-  "last_sync": "25 Dec 2026, 10:54 PM MYT",
+  "last_sync": "26 Dec 2026, 12:53 AM MYT",
   "tnb": {
     "status": "ok",
     "portal": "https://jobs.tnb.com.my/search/",
@@ -10,14 +10,6 @@
         "location": "Location: Klang Valley, MY, 50200",
         "closing_date_text": "31 Dec 2026",
         "closing_date_iso": "2026-12-31",
-        "is_closed": false
-      },
-      {
-        "title": "Pembantu Keselamatan (Konstable Polis Bantuan)",
-        "url": "https://jobs.tnb.com.my/job/Pembantu-Keselamatan-%28Konstable-Polis-Bantuan%29/1371394366/",
-        "location": "Location: MY",
-        "closing_date_text": "Aktif (Semak portal)",
-        "closing_date_iso": null,
         "is_closed": false
       }
     ]
