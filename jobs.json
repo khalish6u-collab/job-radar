@@ -1,9 +1,17 @@
 {
-  "last_sync": "28 Dec 2026, 01:21 PM MYT",
+  "last_sync": "28 Dec 2026, 03:41 PM MYT",
   "tnb": {
     "status": "ok",
     "portal": "https://jobs.tnb.com.my/search/",
     "jobs": [
+      {
+        "title": "Pengurus Building Manager",
+        "url": "https://jobs.tnb.com.my/job/Petaling-Jaya-Pengurus-Building-Manager-Sela-46050/1372113166/",
+        "location": "Location: Petaling Jaya, Selangor, MY, 46050",
+        "closing_date_text": "Aktif (Semak portal)",
+        "closing_date_iso": null,
+        "is_closed": false
+      },
       {
         "title": "Manager Doktor",
         "url": "https://jobs.tnb.com.my/job/Pelabuhan-Klang-Manager-Doktor-Klan-50200/1372071566/",
