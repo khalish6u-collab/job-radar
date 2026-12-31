@@ -1,5 +1,5 @@
 {
-  "last_sync": "31 Dec 2026, 11:00 PM MYT",
+  "last_sync": "01 Jan 2027, 12:58 AM MYT",
   "tnb": {
     "status": "ok",
     "portal": "https://jobs.tnb.com.my/search/",
@@ -10,14 +10,6 @@
         "location": "Location: Kuala Lumpur, WP Kuala Lumpur, MY, 50470",
         "closing_date_text": "Aktif (Semak portal)",
         "closing_date_iso": null,
-        "is_closed": false
-      },
-      {
-        "title": "Manager Doktor",
-        "url": "https://jobs.tnb.com.my/job/Pelabuhan-Klang-Manager-Doktor-Klan-50200/1372071566/",
-        "location": "Location: Klang Valley, MY, 50200",
-        "closing_date_text": "31 Dec 2026",
-        "closing_date_iso": "2026-12-31",
         "is_closed": false
       }
     ]
@@ -79,30 +71,6 @@
         "url": "https://careers.petronas.com/en/sites/CX_1/jobs",
         "location": "Malaysia",
         "closing_date_text": "Dibuka 23/12/2026 • Semak tutup di portal",
-        "closing_date_iso": null,
-        "is_closed": false
-      },
-      {
-        "title": "Senior Technologist (Teach. & Learning)",
-        "url": "https://careers.petronas.com/en/sites/CX_1/jobs",
-        "location": "Malaysia",
-        "closing_date_text": "Dibuka 27/11/2026 • Semak tutup di portal",
-        "closing_date_iso": null,
-        "is_closed": false
-      },
-      {
-        "title": "Senior Executive (Banking & Treasury Services)",
-        "url": "https://careers.petronas.com/en/sites/CX_1/jobs",
-        "location": "Malaysia",
-        "closing_date_text": "Dibuka 27/11/2026 • Semak tutup di portal",
-        "closing_date_iso": null,
-        "is_closed": false
-      },
-      {
-        "title": "Assistant Manager (Costing Management & Data Analytics)",
-        "url": "https://careers.petronas.com/en/sites/CX_1/jobs",
-        "location": "Malaysia",
-        "closing_date_text": "Dibuka 26/11/2026 • Semak tutup di portal",
         "closing_date_iso": null,
         "is_closed": false
       },
@@ -183,6 +151,30 @@
         "url": "https://careers.petronas.com/en/sites/CX_1/jobs",
         "location": "Malaysia",
         "closing_date_text": "Dibuka 30/03/2026 • Semak tutup di portal",
+        "closing_date_iso": null,
+        "is_closed": false
+      },
+      {
+        "title": "Lecturer/Senior Lecturer/Associate Professor/Professor (Management)",
+        "url": "https://careers.petronas.com/en/sites/CX_1/jobs",
+        "location": "Malaysia",
+        "closing_date_text": "Dibuka 29/01/2026 • Semak tutup di portal",
+        "closing_date_iso": null,
+        "is_closed": false
+      },
+      {
+        "title": "Lecturer/Senior Lecturer/Associate Professor/Professor (Petroleum Engineering)",
+        "url": "https://careers.petronas.com/en/sites/CX_1/jobs",
+        "location": "Malaysia",
+        "closing_date_text": "Dibuka 29/01/2026 • Semak tutup di portal",
+        "closing_date_iso": null,
+        "is_closed": false
+      },
+      {
+        "title": "Lecturer/Senior Lecturer/Associate Professor/Professor (Chemical Engineering)",
+        "url": "https://careers.petronas.com/en/sites/CX_1/jobs",
+        "location": "Malaysia",
+        "closing_date_text": "Dibuka 29/01/2026 • Semak tutup di portal",
         "closing_date_iso": null,
         "is_closed": false
       }
