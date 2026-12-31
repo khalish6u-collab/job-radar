@@ -1,5 +1,5 @@
 {
-  "last_sync": "31 Dec 2026, 01:07 PM MYT",
+  "last_sync": "31 Dec 2026, 03:25 PM MYT",
   "tnb": {
     "status": "ok",
     "portal": "https://jobs.tnb.com.my/search/",
@@ -28,6 +28,14 @@
     "jobs": [
       {
         "title": "Director (Alumni Relations Office)",
+        "url": "https://careers.petronas.com/en/sites/CX_1/jobs",
+        "location": "Malaysia",
+        "closing_date_text": "Dibuka 31/12/2026 • Semak tutup di portal",
+        "closing_date_iso": null,
+        "is_closed": false
+      },
+      {
+        "title": "Senior Manager (Application & Data Analytics)",
         "url": "https://careers.petronas.com/en/sites/CX_1/jobs",
         "location": "Malaysia",
         "closing_date_text": "Dibuka 31/12/2026 • Semak tutup di portal",
@@ -175,14 +183,6 @@
         "url": "https://careers.petronas.com/en/sites/CX_1/jobs",
         "location": "Malaysia",
         "closing_date_text": "Dibuka 30/03/2026 • Semak tutup di portal",
-        "closing_date_iso": null,
-        "is_closed": false
-      },
-      {
-        "title": "Lecturer/Senior Lecturer/Associate Professor/Professor (Management)",
-        "url": "https://careers.petronas.com/en/sites/CX_1/jobs",
-        "location": "Malaysia",
-        "closing_date_text": "Dibuka 29/01/2026 • Semak tutup di portal",
         "closing_date_iso": null,
         "is_closed": false
       }
